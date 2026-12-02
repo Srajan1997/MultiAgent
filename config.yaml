@@ -1,0 +1,29 @@
+app:
+  name: SupportFlow AI
+  demo_mode: true
+memory:
+  mode: improved
+  retained_turns: 6
+  retained_turn_threshold: 12
+  token_budget: 4000
+  summary_max_chars: 1200
+  tool_result_max_chars: 1000
+policies:
+  refund_window_days: 30
+  max_automatic_refund_brl: 500
+  delivered_only: true
+  explicit_confirmation_required: true
+  duplicate_refunds_prohibited: true
+  max_agent_steps: 8
+  overall_request_deadline_seconds: 45
+  llm_timeout_seconds: 15
+  tool_timeout_seconds: 5
+  max_retries: 2
+model:
+  provider: groq
+  model: llama-3.3-70b-versatile
+  temperature: 0
+  fallback_model: llama-3.1-8b-instant
+pricing:
+  input_usd_per_million: 0.59
+  output_usd_per_million: 0.79

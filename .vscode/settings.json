@@ -1,0 +1,9 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^python --version; git status --short --branch$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "winget": true
+    }
+}

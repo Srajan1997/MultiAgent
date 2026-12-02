@@ -1,0 +1,18 @@
+{
+  "source": "data/olist_orders.csv",
+  "total_orders": 100,
+  "distribution": {
+    "cust-alice": 20,
+    "cust-bruno": 20,
+    "cust-camila": 20,
+    "cust-diego": 20,
+    "cust-elena": 20
+  },
+  "mapping": {
+    "cust-alice": "c10001-c10020",
+    "cust-bruno": "c10021-c10040",
+    "cust-camila": "c10041-c10060",
+    "cust-diego": "c10061-c10080",
+    "cust-elena": "c10081-c10100"
+  }
+}
