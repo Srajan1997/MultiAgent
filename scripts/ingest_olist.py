@@ -6,6 +6,7 @@ No Kaggle credentials are required and no external data is claimed unless found.
 """
 import csv
 from pathlib import Path
+
 from src.supportflow.database import init_db
 
 FOLDER = Path("datasets/olist")

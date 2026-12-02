@@ -1,7 +1,9 @@
 import tempfile
 from pathlib import Path
-from src.supportflow.database import init_db
+
 from src.supportflow.agent import SupportAgent
+from src.supportflow.database import init_db
+
 
 def test_memory_compaction_and_verified_facts():
     with tempfile.TemporaryDirectory() as d:

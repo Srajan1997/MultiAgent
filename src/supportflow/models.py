@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class ToolDecision(BaseModel):
     tool: str | None = None
     arguments: dict = Field(default_factory=dict)

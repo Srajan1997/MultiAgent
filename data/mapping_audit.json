@@ -1,12 +1,12 @@
 {
   "source": "data/olist_orders.csv",
-  "total_orders": 100,
+  "total_orders": 500,
   "distribution": {
-    "cust-alice": 20,
-    "cust-bruno": 20,
-    "cust-camila": 20,
-    "cust-diego": 20,
-    "cust-elena": 20
+    "cust-elena": 112,
+    "cust-alice": 92,
+    "cust-bruno": 111,
+    "cust-diego": 91,
+    "cust-camila": 94
   },
   "mapping": {
     "cust-alice": "c10001-c10020",

@@ -5,8 +5,8 @@ from datetime import datetime
 
 import gradio as gr
 
-from src.supportflow.database import init_db, CUSTOMERS
 from src.supportflow.agent import SupportAgent
+from src.supportflow.database import CUSTOMERS, init_db
 
 CUSTOMER_CHOICES = [(name, cid) for cid, name in CUSTOMERS.items()]
 
@@ -17,7 +17,7 @@ def workspace_id(request: gr.Request) -> str:
 def ensure_thread(customer_id: str, ws: str, title: str = "New chat") -> str:
     con = init_db()
     tid = "THR-" + uuid.uuid4().hex[:10].upper()
-    con.execute("INSERT INTO threads VALUES (?,?,?,?,?)", (tid, customer_id, ws, title, datetime.utcnow().isoformat()))
+    con.execute("INSERT INTO threads VALUES (?,?,?,?,?)", (tid, customer_id, ws, title, datetime.now(datetime.UTC).isoformat()))
     con.commit(); con.close()
     return tid
 
@@ -38,8 +38,10 @@ def send(customer_id, thread_id, message, ws):
     if not message.strip():
         return load_history(customer_id, thread_id, ws), ""
     con = init_db(); owner = con.execute("SELECT customer_id FROM threads WHERE thread_id=?", (thread_id,)).fetchone(); con.close()
-    if not owner or owner["customer_id"] != customer_id:
+    if owner and owner["customer_id"] != customer_id:
         return [], "Access denied"
+    if not owner:
+        thread_id = ensure_thread(customer_id, ws)
     result = SupportAgent(workspace_id=ws).run(customer_id, thread_id, message.strip(), ws)
     hist = load_history(customer_id, thread_id, ws)
     latest = result["recent_messages"][-1]["content"]

@@ -1,5 +1,7 @@
 import asyncio
+
 from src.supportflow.mcp_client import MCPClient
+
 
 def test_real_mcp_stdio_round_trip():
     # Spawn test server; ownership and invalid order behavior are server-enforced.
@@ -11,6 +13,6 @@ def test_real_mcp_stdio_round_trip():
 
 def test_cross_customer_order_denied():
     async def check():
-        return await asyncio.run if False else await MCPClient().call("get_order", {"customer_id":"cust-alice","order_id":"ORD-BR-2002"}, timeout=5)
+        return await MCPClient().call("get_order", {"customer_id":"cust-alice","order_id":"e481f51cbdc54678b7cc49136f2d6af7"}, timeout=5)
     result = asyncio.run(check())
     assert result.get("error") == "unauthorized"

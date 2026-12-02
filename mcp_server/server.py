@@ -1,8 +1,8 @@
 """FastMCP stdio server with authoritative SQLite business transactions."""
-from datetime import datetime, date
+import os
+from datetime import date, datetime
 from pathlib import Path
 from uuid import uuid4
-import os
 
 from fastmcp import FastMCP
 from pydantic import BaseModel, Field
@@ -56,11 +56,11 @@ def list_orders(customer_id: str) -> dict:
 def get_order(customer_id: str, order_id: str) -> dict:
     c = con()
     try:
-        row, err = own(c, customer_id, order_id)
+        _row, err = own(c, customer_id, order_id)
         c.commit()
         if err:
             return err
-        return {"order": dict(row)}
+        return {"order": dict(_row)}
     finally:
         c.close()
 
@@ -90,7 +90,7 @@ def check_refund_eligibility(customer_id: str, order_id: str) -> dict:
 def get_refund_status(customer_id: str, order_id: str) -> dict:
     c = con()
     try:
-        row, err = own(c, customer_id, order_id)
+        _row, err = own(c, customer_id, order_id)
         if err:
             c.commit(); return err
         refund = c.execute("SELECT * FROM refunds WHERE order_id=?", (order_id,)).fetchone()
@@ -108,7 +108,7 @@ def issue_refund(customer_id: str, order_id: str, amount_brl: float, confirmed: 
         row, err = own(c, customer_id, order_id)
         if err:
             c.rollback(); return err
-        cents = int(round(amount_brl * 100))
+        cents = round(amount_brl * 100)
         existing = c.execute("SELECT * FROM refunds WHERE order_id=?", (order_id,)).fetchone()
         if existing:
             c.rollback(); return {"error": "duplicate_refund", "refund": dict(existing)}
@@ -120,7 +120,7 @@ def issue_refund(customer_id: str, order_id: str, amount_brl: float, confirmed: 
         if cents > 50000 or cents > row["total_brl_cents"]:
             c.rollback(); return {"error": "amount_limit"}
         refund_id = "RFD-" + uuid4().hex[:10].upper()
-        c.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?)", (refund_id, order_id, customer_id, cents, "issued", datetime.utcnow().isoformat()))
+        c.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?)", (refund_id, order_id, customer_id, cents, "issued", datetime.now(datetime.UTC).isoformat()))
         c.commit()
         return {"success": True, "refund_id": refund_id, "order_id": order_id, "amount_brl": cents / 100}
     except Exception:
@@ -136,7 +136,7 @@ def create_support_ticket(customer_id: str, thread_id: str, category: str, descr
         if not c.execute("SELECT 1 FROM threads WHERE thread_id=? AND customer_id=?", (thread_id, customer_id)).fetchone():
             c.rollback(); return {"error": "unauthorized", "message": "Thread belongs to another customer"}
         ticket_id = "TKT-" + uuid4().hex[:10].upper()
-        c.execute("INSERT INTO tickets VALUES (?,?,?,?,?,?,?)", (ticket_id, customer_id, thread_id, category, description[:1000], "open", datetime.utcnow().isoformat()))
+        c.execute("INSERT INTO tickets VALUES (?,?,?,?,?,?,?)", (ticket_id, customer_id, thread_id, category, description[:1000], "open", datetime.now(datetime.UTC).isoformat()))
         c.commit()
         return {"success": True, "ticket_id": ticket_id, "status": "open"}
     finally:

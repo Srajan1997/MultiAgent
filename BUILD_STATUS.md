@@ -1,19 +1,15 @@
 # Build Status
 
-## Completed
-- Python 3.11 environment and virtual environment
-- SQLite schema, synthetic deterministic seed, MCP server/client architecture
-- LangGraph graph and multi-threaded Gradio UI foundation
-- 18 fixed evaluation cases and mock runner
-- Docker, CI, and core documentation
+## Verified
+- Python 3.11.9 virtual environment verified.
+- Uploaded `data/olist_orders.csv` ingested: 500 orders, 100 per demo identity.
+- Mapping: c10001-c10020 Alice, c10021-c10040 Bruno, c10041-c10060 Camila, c10061-c10080 Diego, c10081-c10100 Elena.
+- Pytest: 8 tests passed.
+- Ruff: all checks passed.
+- Offline deterministic evaluation: baseline 94.44% task success, improved 94.44%, security pass 100%.
+- Evaluation explicitly labeled as mock/offline and not real Groq evidence.
 
-## Executed verification
-- Python 3.11.9 verified.
-- Seed script executed successfully after schema correction.
-- Automated pytest run found and collection is being corrected; do not infer a passing result.
-- Evaluation runner has not yet been included in final passing verification.
-
-## Known incomplete / risks
-- Groq real-model key smoke test remains pending credentials.
-- Olist CSV and Bitext/LoCoMo datasets were not accessed; synthetic fallback is the only incorporated data.
-- Need final app smoke test, lint, evaluation report, and Git commits.
+## Known remaining
+- Real Groq keys and real-model evaluation remain pending credentials.
+- Public Hugging Face deployment, production authentication, and hosted persistence are not completed.
+- Olist/Bitext/LoCoMo external datasets beyond the uploaded Olist orders CSV were not claimed or incorporated.

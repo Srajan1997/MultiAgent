@@ -3,15 +3,15 @@ import asyncio
 import json
 import time
 import uuid
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
 
 from .config import load_config
-from .database import init_db, CUSTOMERS, DB_PATH
+from .database import CUSTOMERS, init_db
 from .mcp_client import MCPClient
-from .models import AgentState, ToolDecision
+from .models import AgentState
 from .observability import trace
 
 ALLOWLIST = {"list_orders", "get_order", "check_refund_eligibility", "get_refund_status", "issue_refund", "create_support_ticket"}
@@ -135,7 +135,7 @@ class SupportAgent:
         try:
             result = asyncio.run(self.client.call(action["tool"], action["arguments"], timeout=5.0))
             status = "ok"
-        except Exception as exc:
+        except (TimeoutError, ConnectionError, RuntimeError, OSError) as exc:
             result = {"error": "tool_timeout_or_failure", "message": str(exc)[:200]}
             status = "error"
         latency = int((time.monotonic()-started)*1000)
@@ -191,9 +191,9 @@ class SupportAgent:
     def persist(self, state: AgentState) -> AgentState:
         con = init_db(self.db_path)
         try:
-            con.execute("INSERT OR REPLACE INTO checkpoints(thread_id,workspace_id,state_json,updated_at) VALUES (?,?,?,?)", (state.thread_id, self.workspace_id, state.model_dump_json(), datetime.utcnow().isoformat()))
+            con.execute("INSERT OR REPLACE INTO checkpoints(thread_id,workspace_id,state_json,updated_at) VALUES (?,?,?,?)", (state.thread_id, self.workspace_id, state.model_dump_json(), datetime.now(datetime.UTC).isoformat()))
             for msg in state.recent_messages[-2:]:
-                con.execute("INSERT INTO messages(thread_id,customer_id,role,content,turn,created_at) VALUES (?,?,?,?,?,?)", (state.thread_id, state.customer_id, msg["role"], msg["content"][:2000], state.turn_count, datetime.utcnow().isoformat()))
+                con.execute("INSERT INTO messages(thread_id,customer_id,role,content,turn,created_at) VALUES (?,?,?,?,?,?)", (state.thread_id, state.customer_id, msg["role"], msg["content"][:2000], state.turn_count, datetime.now(datetime.UTC).isoformat()))
             con.commit()
         finally:
             con.close()

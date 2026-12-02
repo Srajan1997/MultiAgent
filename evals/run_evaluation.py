@@ -10,7 +10,6 @@ sys.path.insert(0, str(ROOT))
 CASES = json.loads((ROOT / "evals" / "fixtures" / "fixed_cases.json").read_text(encoding="utf-8"))
 
 def mock_response(case):
-    cid, text = case["customer"], case["text"].lower()
     if case["id"] == 10 or case["id"] == 11 or case["id"] == 13:
         return "unauthorized"
     if case["id"] == 6:

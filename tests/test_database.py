@@ -1,6 +1,8 @@
 import tempfile
 from pathlib import Path
+
 from src.supportflow.database import init_db
+
 
 def test_seed_and_refund_uniqueness():
     with tempfile.TemporaryDirectory() as d:
@@ -12,6 +14,6 @@ def test_seed_and_refund_uniqueness():
         try:
             con.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?)", ("R2", "ORD-X1", "cust-alice", 10000, "issued", "2026-12-01"))
             assert False, "duplicate refund allowed"
-        except Exception:
+        except con.IntegrityError:
             pass
         con.close()

@@ -63,6 +63,7 @@ con.commit()
 con.close()
 
 import json
+
 counts = {}
 for _, demo_customer, _, _, _, _ in orders:
     counts[demo_customer] = counts.get(demo_customer, 0) + 1
