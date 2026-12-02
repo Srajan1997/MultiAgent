@@ -1,7 +1,7 @@
 import hashlib
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import gradio as gr
 
@@ -17,7 +17,7 @@ def workspace_id(request: gr.Request) -> str:
 def ensure_thread(customer_id: str, ws: str, title: str = "New chat") -> str:
     con = init_db()
     tid = "THR-" + uuid.uuid4().hex[:10].upper()
-    con.execute("INSERT INTO threads VALUES (?,?,?,?,?)", (tid, customer_id, ws, title, datetime.now(datetime.UTC).isoformat()))
+    con.execute("INSERT INTO threads VALUES (?,?,?,?,?)", (tid, customer_id, ws, title, datetime.now(timezone.utc).isoformat()))
     con.commit(); con.close()
     return tid
 

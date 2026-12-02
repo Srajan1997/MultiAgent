@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from langgraph.graph import END, START, StateGraph
@@ -191,9 +191,9 @@ class SupportAgent:
     def persist(self, state: AgentState) -> AgentState:
         con = init_db(self.db_path)
         try:
-            con.execute("INSERT OR REPLACE INTO checkpoints(thread_id,workspace_id,state_json,updated_at) VALUES (?,?,?,?)", (state.thread_id, self.workspace_id, state.model_dump_json(), datetime.now(datetime.UTC).isoformat()))
+            con.execute("INSERT OR REPLACE INTO checkpoints(thread_id,workspace_id,state_json,updated_at) VALUES (?,?,?,?)", (state.thread_id, self.workspace_id, state.model_dump_json(), datetime.now(timezone.utc).isoformat()))
             for msg in state.recent_messages[-2:]:
-                con.execute("INSERT INTO messages(thread_id,customer_id,role,content,turn,created_at) VALUES (?,?,?,?,?,?)", (state.thread_id, state.customer_id, msg["role"], msg["content"][:2000], state.turn_count, datetime.now(datetime.UTC).isoformat()))
+                con.execute("INSERT INTO messages(thread_id,customer_id,role,content,turn,created_at) VALUES (?,?,?,?,?,?)", (state.thread_id, state.customer_id, msg["role"], msg["content"][:2000], state.turn_count, datetime.now(timezone.utc).isoformat()))
             con.commit()
         finally:
             con.close()

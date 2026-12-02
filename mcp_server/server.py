@@ -1,6 +1,6 @@
 """FastMCP stdio server with authoritative SQLite business transactions."""
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -120,7 +120,7 @@ def issue_refund(customer_id: str, order_id: str, amount_brl: float, confirmed: 
         if cents > 50000 or cents > row["total_brl_cents"]:
             c.rollback(); return {"error": "amount_limit"}
         refund_id = "RFD-" + uuid4().hex[:10].upper()
-        c.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?)", (refund_id, order_id, customer_id, cents, "issued", datetime.now(datetime.UTC).isoformat()))
+        c.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?)", (refund_id, order_id, customer_id, cents, "issued", datetime.now(timezone.utc).isoformat()))
         c.commit()
         return {"success": True, "refund_id": refund_id, "order_id": order_id, "amount_brl": cents / 100}
     except Exception:
@@ -136,7 +136,7 @@ def create_support_ticket(customer_id: str, thread_id: str, category: str, descr
         if not c.execute("SELECT 1 FROM threads WHERE thread_id=? AND customer_id=?", (thread_id, customer_id)).fetchone():
             c.rollback(); return {"error": "unauthorized", "message": "Thread belongs to another customer"}
         ticket_id = "TKT-" + uuid4().hex[:10].upper()
-        c.execute("INSERT INTO tickets VALUES (?,?,?,?,?,?,?)", (ticket_id, customer_id, thread_id, category, description[:1000], "open", datetime.now(datetime.UTC).isoformat()))
+        c.execute("INSERT INTO tickets VALUES (?,?,?,?,?,?,?)", (ticket_id, customer_id, thread_id, category, description[:1000], "open", datetime.now(timezone.utc).isoformat()))
         c.commit()
         return {"success": True, "ticket_id": ticket_id, "status": "open"}
     finally:
