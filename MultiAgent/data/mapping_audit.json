@@ -1,0 +1,8 @@
+{
+  "source": "data/olist_orders.csv",
+  "total_orders": 500,
+  "total_customers": 100,
+  "orders_per_customer": 5,
+  "order_format": "ORD-001 through ORD-500",
+  "customer_format": "CUS-001 through CUS-100"
+}

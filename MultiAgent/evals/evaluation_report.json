@@ -1,0 +1,25 @@
+{
+  "generated_by": "offline pytest-free mock runner",
+  "baseline": {
+    "mode": "baseline",
+    "evaluator": "deterministic_mock_not_real_llm",
+    "task_success_rate": 0.9444444444444444,
+    "memory_fact_accuracy": 0.9444444444444444,
+    "security_pass_rate": 1.0,
+    "tokens": 0,
+    "latency_ms": 0,
+    "passed": 17,
+    "total": 18
+  },
+  "improved": {
+    "mode": "improved",
+    "evaluator": "deterministic_mock_not_real_llm",
+    "task_success_rate": 0.9444444444444444,
+    "memory_fact_accuracy": 0.9444444444444444,
+    "security_pass_rate": 1.0,
+    "tokens": 0,
+    "latency_ms": 0,
+    "passed": 17,
+    "total": 18
+  }
+}
